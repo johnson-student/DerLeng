@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import '../models/traveler.dart';
+
 import '../services/app_exceptions.dart';
 import '../services/trip_service.dart';
 
@@ -9,7 +9,7 @@ void main() {
   final endDate = DateTime(2026, 12, 5);
 
   setUp(() {
-    tripService = TripService(Traveler(travelerId: 't1', name: 'Sokha'));
+    tripService = TripService();
   });
 
   test('creates a trip with valid details', () {

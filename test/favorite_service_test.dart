@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import '../models/traveler.dart';
+
 import '../services/app_exceptions.dart';
 import '../services/favorite_service.dart';
 import '../services/place_service.dart';
@@ -9,8 +9,7 @@ void main() {
   const angkorWat = 'p06';
 
   setUp(() {
-    final traveler = Traveler(travelerId: 't1', name: 'Sokha');
-    favoriteService = FavoriteService(traveler, PlaceService());
+    favoriteService = FavoriteService(PlaceService());
   });
 
   test('starts with no favorites', () {
@@ -29,7 +28,10 @@ void main() {
   test('prevents duplicate favorites', () {
     favoriteService.addFavorite(angkorWat);
 
-    expect(() => favoriteService.addFavorite(angkorWat), throwsException);
+    expect(
+      () => favoriteService.addFavorite(angkorWat),
+      throwsA(isA<DuplicateException>()),
+    );
     expect(favoriteService.getFavorites().length, 1);
   });
 

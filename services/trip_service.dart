@@ -1,13 +1,10 @@
-import '../models/traveler.dart';
 import '../models/trip.dart';
 import 'app_exceptions.dart';
 
-/// Creates, edits, deletes, and lists a traveler's trips.
+/// Creates, edits, deletes, and lists trips.
 class TripService {
-  final Traveler _traveler;
+  final List<Trip> _trips = [];
   int _nextId = 1;
-
-  TripService(this._traveler);
 
   /// A trip needs a title, destination, and a valid date range
   Trip createTrip({
@@ -24,7 +21,7 @@ class TripService {
       startDate: startDate,
       endDate: endDate,
     );
-    _traveler.addTrip(trip);
+    _trips.add(trip);
     return trip;
   }
 
@@ -48,15 +45,17 @@ class TripService {
   }
 
   void deleteTrip(String tripId) {
-    if (!_traveler.removeTrip(tripId)) {
+    final count = _trips.length;
+    _trips.removeWhere((trip) => trip.tripId == tripId);
+    if (_trips.length == count) {
       throw NotFoundException('Trip not found: $tripId');
     }
   }
 
-  List<Trip> getAllTrips() => _traveler.trips;
+  List<Trip> getAllTrips() => List.unmodifiable(_trips);
 
   Trip getTripById(String tripId) {
-    final trip = _traveler.findTrip(tripId);
+    final trip = _trips.where((item) => item.tripId == tripId).firstOrNull;
     if (trip == null) throw NotFoundException('Trip not found: $tripId');
     return trip;
   }

@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import '../models/traveler.dart';
+
 import '../models/trip.dart';
 import '../services/app_exceptions.dart';
 import '../services/place_service.dart';
@@ -17,7 +17,7 @@ void main() {
 
   setUp(() {
     final placeService = PlaceService();
-    tripService = TripService(Traveler(travelerId: 't1', name: 'Sokha'));
+    tripService = TripService();
     planningService = TripPlanningService(tripService, placeService);
 
     tripA = tripService.createTrip(
