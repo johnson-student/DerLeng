@@ -1,7 +1,7 @@
 import 'package:test/test.dart';
-import '../models/tourist_place.dart';
-import '../services/app_exceptions.dart';
-import '../services/place_service.dart';
+import 'package:derleng_flutter/models/tourist_place.dart';
+import 'package:derleng_flutter/services/app_exceptions.dart';
+import 'package:derleng_flutter/services/place_service.dart';
 
 void main() {
   late PlaceService placeService;

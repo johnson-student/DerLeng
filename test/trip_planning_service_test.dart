@@ -1,10 +1,10 @@
 import 'package:test/test.dart';
 
-import '../models/trip.dart';
-import '../services/app_exceptions.dart';
-import '../services/place_service.dart';
-import '../services/trip_planning_service.dart';
-import '../services/trip_service.dart';
+import 'package:derleng_flutter/models/trip.dart';
+import 'package:derleng_flutter/services/app_exceptions.dart';
+import 'package:derleng_flutter/services/place_service.dart';
+import 'package:derleng_flutter/services/trip_planning_service.dart';
+import 'package:derleng_flutter/services/trip_service.dart';
 
 void main() {
   late TripService tripService;
