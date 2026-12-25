@@ -1,7 +1,6 @@
-import 'trip_place.dart';
+import 'tourist_place.dart';
 
-/// A trip created for a traveler.
-/// It owns the places added to the trip and removes them when the trip is deleted.
+/// A trip references tourist places that can also appear in other trips.
 class Trip {
   /// Fields 
   final String tripId;
@@ -9,7 +8,7 @@ class Trip {
   String _destination;
   DateTime _startDate;
   DateTime _endDate;
-  final List<TripPlace> _tripPlaces = [];
+  final List<TouristPlace> _places = [];
   
   /// Constructor
   Trip({
@@ -30,22 +29,22 @@ class Trip {
   DateTime get endDate => _endDate;
 
   /// A read-only view so outside code cannot change the list directly
-  List<TripPlace> get tripPlaces => List.unmodifiable(_tripPlaces);
-  List<String> get placeIds => _tripPlaces.map((tripPlace) => tripPlace.placeId).toList();
+  List<TouristPlace> get places => List.unmodifiable(_places);
 
 
   /// Methods
-  bool containsPlace(String placeId) => _tripPlaces.any((tripPlace) => tripPlace.placeId == placeId);
+  bool containsPlace(String placeId) =>
+      _places.any((place) => place.placeId == placeId);
 
-  void addPlace(String placeId) {
-    _tripPlaces.add(TripPlace(tripId: tripId, placeId: placeId));
+  void addPlace(TouristPlace place) {
+    _places.add(place);
   }
 
   /// Returns true if something was removed
   bool removePlace(String placeId) {
-    final before = _tripPlaces.length;
-    _tripPlaces.removeWhere((tripPlace) => tripPlace.placeId == placeId);
-    return _tripPlaces.length < before;
+    final before = _places.length;
+    _places.removeWhere((place) => place.placeId == placeId);
+    return _places.length < before;
   }
 
   /// Validates data before this is called

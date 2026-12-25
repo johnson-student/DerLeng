@@ -35,7 +35,9 @@ void main() {
   });
 
   test('adds a place to a trip', () {
-    planningService.addPlaceToTrip(tripA.tripId, angkorWat);
+    final place = planningService.addPlaceToTrip(tripA.tripId, angkorWat);
+    expect(tripA.places.single, same(place));
+    expect(() => tripA.places.clear(), throwsUnsupportedError);
 
     final places = planningService.getTripPlaces(tripA.tripId);
     expect(places.length, 1);
