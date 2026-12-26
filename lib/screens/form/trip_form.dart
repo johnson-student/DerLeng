@@ -3,8 +3,16 @@ import 'package:derleng_flutter/services/trip_service.dart';
 import 'package:flutter/material.dart';
 
 class TripFormScreen extends StatefulWidget {
-  final TripService tripService;
-  const TripFormScreen({super.key, required this.tripService});
+  final Trip? trip;
+  final TripService? tripService;
+
+  const TripFormScreen.create({super.key, required TripService tripId})
+    : trip = null,
+      tripService = tripId;
+
+  const TripFormScreen.edit({super.key, required Trip existingTrip})
+    : trip = existingTrip,
+      tripService = null;
 
   @override
   State<TripFormScreen> createState() => _TripFormScreenState();
@@ -16,7 +24,32 @@ class _TripFormScreenState extends State<TripFormScreen> {
   final destinationController = TextEditingController();
   DateTimeRange? tripDates;
   final tripDatesController = TextEditingController();
-  int _nextId = 1;
+
+
+  @override
+  void initState() {
+    super.initState();
+
+    final Trip? trip = widget.trip;
+    if (trip == null) return;
+
+    nameController.text = trip.title;
+    destinationController.text = trip.destination;
+    tripDates = DateTimeRange(start: trip.startDate, end: trip.endDate);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final range = tripDates;
+    if (range == null) return;
+
+    final dates = MaterialLocalizations.of(context);
+    final start = dates.formatCompactDate(range.start);
+    final end = dates.formatCompactDate(range.end);
+    tripDatesController.text = '$start – $end';
+  }
 
   @override
   void dispose() {
@@ -48,15 +81,26 @@ class _TripFormScreenState extends State<TripFormScreen> {
   void onSave() {
     if (_formKey.currentState!.validate()) {
       final dates = tripDates!;
+      final trip = widget.trip;
+      if (trip != null) {
+        trip.updateDetails(
+          title: nameController.text.trim(),
+          destination: destinationController.text.trim(),
+          startDate: dates.start,
+          endDate: dates.end,
+        );
+
+        Navigator.pop<Trip>(context, trip);
+        return;
+      }
       Trip newTrip = Trip(
         title: nameController.text,
         destination: destinationController.text,
         startDate: dates.start,
         endDate: dates.end,
-        tripId: _nextId,
+        tripId: widget.tripService!.nextTripId(),
       );
 
-      _nextId++;
       Navigator.pop<Trip>(context, newTrip);
     }
 
@@ -66,7 +110,9 @@ class _TripFormScreenState extends State<TripFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create trip')),
+      appBar: AppBar(
+        title: Text(widget.trip == null ? 'Create trip' : 'Edit trip'),
+      ),
       body: Form(
         key: _formKey,
         child: Column(
@@ -103,7 +149,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
                   initialDateRange: tripDates,
                 );
 
-                if (picked == null || !mounted) return;
+                if (picked == null || !context.mounted) return;
 
                 tripDates = picked;
                 final dates = MaterialLocalizations.of(context);
