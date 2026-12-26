@@ -15,11 +15,10 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   final TripService tripService = TripService();
 
   void onPressed() async {
+
     final Trip? newTrip = await Navigator.push<Trip>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const TripFormScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => TripFormScreen.create(tripId: tripService,)),
     );
     if (newTrip == null) return;
     tripService.createTrip(newTrip);
@@ -50,7 +49,21 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                             tripService.deleteTrip(trip);
                           });
                         },
-                        child: TripTile(trip: trip),
+                        child: TripTile(
+                          trip: trip,
+                          onTap: () async {
+                            await Navigator.push<void>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    TripDetailScreen(trip: trip),
+                              ),
+                            );
+
+                            if (!mounted) return;
+                            setState(() {});
+                          },
+                        ),
                       );
                     },
                   ),
@@ -72,8 +85,9 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
 
 class TripTile extends StatelessWidget {
   final Trip trip;
+  final VoidCallback onTap;
 
-  const TripTile({super.key, required this.trip});
+  const TripTile({super.key, required this.trip, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

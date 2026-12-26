@@ -3,10 +3,26 @@ import 'package:flutter/material.dart';
 
 import 'form/trip_form.dart';
 
-class TripDetailScreen extends StatelessWidget {
+class TripDetailScreen extends StatefulWidget {
   final Trip trip;
-
   const TripDetailScreen({super.key, required this.trip});
+
+  @override
+  State<TripDetailScreen> createState() => _TripDetailScreenState();
+}
+
+class _TripDetailScreenState extends State<TripDetailScreen> {
+  void onPress() async {
+    final updatedTrip = await Navigator.push<Trip>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TripFormScreen.edit(existingTrip: widget.trip,),
+      ),
+    );
+
+    if (updatedTrip == null || !mounted) return;
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,19 +30,12 @@ class TripDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(trip.title),
+        title: Text(widget.trip.title),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
             tooltip: 'Edit trip',
-            onPressed: () {
-              Navigator.push<Trip>(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => TripFormScreen(trip: trip),
-                ),
-              );
-            },
+            onPressed: onPress,
           ),
         ],
       ),
@@ -34,15 +43,15 @@ class TripDetailScreen extends StatelessWidget {
         children: [
           ListTile(
             title: const Text('Destination'),
-            subtitle: Text(trip.destination),
+            subtitle: Text(widget.trip.destination),
           ),
           ListTile(
             title: const Text('Start date'),
-            subtitle: Text(dates.formatMediumDate(trip.startDate)),
+            subtitle: Text(dates.formatMediumDate(widget.trip.startDate)),
           ),
           ListTile(
             title: const Text('End date'),
-            subtitle: Text(dates.formatMediumDate(trip.endDate)),
+            subtitle: Text(dates.formatMediumDate(widget.trip.endDate)),
           ),
         ],
       ),

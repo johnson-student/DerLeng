@@ -8,9 +8,13 @@ class TripService {
   final List<Trip> _trips = [];
   int _nextId = 1;
 
+  int nextTripId() {
+    return _nextId++;
+  }
+
   /// A trip needs a title, destination, and a valid date range
-  void createTrip( Trip? newTrip){
-    if(newTrip == null) return;
+  void createTrip(Trip? newTrip) {
+    if (newTrip == null) return;
     _trips.add(newTrip);
     return;
   }
@@ -36,7 +40,7 @@ class TripService {
 
   void deleteTrip(Trip trip) {
     Trip? tripId = _trips.where((t) => t.tripId == trip.tripId).firstOrNull;
-    if(tripId == null){
+    if (tripId == null) {
       throw Exception("no ID found");
     }
     _trips.removeWhere((t) => t.tripId == trip.tripId);

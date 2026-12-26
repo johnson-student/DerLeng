@@ -1,9 +1,18 @@
 import 'package:derleng_flutter/models/trip.dart';
+import 'package:derleng_flutter/services/trip_service.dart';
 import 'package:flutter/material.dart';
 
 class TripFormScreen extends StatefulWidget {
   final Trip? trip;
-  const TripFormScreen({super.key, this.trip});
+  final TripService? tripService;
+
+  const TripFormScreen.create({super.key, required TripService tripId})
+    : trip = null,
+      tripService = tripId;
+
+  const TripFormScreen.edit({super.key, required Trip existingTrip})
+    : trip = existingTrip,
+      tripService = null;
 
   @override
   State<TripFormScreen> createState() => _TripFormScreenState();
@@ -16,7 +25,6 @@ class _TripFormScreenState extends State<TripFormScreen> {
   DateTimeRange? tripDates;
   final tripDatesController = TextEditingController();
 
-  int _nextId = 1;
 
   @override
   void initState() {
@@ -90,10 +98,9 @@ class _TripFormScreenState extends State<TripFormScreen> {
         destination: destinationController.text,
         startDate: dates.start,
         endDate: dates.end,
-        tripId: _nextId,
+        tripId: widget.tripService!.nextTripId(),
       );
 
-      _nextId++;
       Navigator.pop<Trip>(context, newTrip);
     }
 
@@ -153,10 +160,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
             ),
             Spacer(),
 
-            ElevatedButton(
-              onPressed: onSave,
-              child: const Text('Save trip'),
-            ),
+            ElevatedButton(onPressed: onSave, child: const Text('Save trip')),
           ],
         ),
       ),
