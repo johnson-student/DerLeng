@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'explore_screen.dart';
 class LayoutScreen extends StatefulWidget {
   const LayoutScreen({super.key});
 
@@ -18,9 +18,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       body: IndexedStack(
         index: currentIndex,
         children: const [
-          Center(
-            child: Text('Explore Screen'),
-          ),
+          ExploreScreen(),
           Center(
             child: Text('My Trips Screen'),
           ),

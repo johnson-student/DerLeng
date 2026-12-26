@@ -1,0 +1,243 @@
+import 'package:flutter/material.dart';
+
+import '../models/tourist_place.dart';
+import '../services/place_service.dart';
+import '../widgets/shared/place_card.dart';
+import 'place_detail_screen.dart';
+
+class ExploreScreen extends StatefulWidget {
+  const ExploreScreen({super.key});
+
+  @override
+  State<ExploreScreen> createState() {
+    return _ExploreScreenState();
+  }
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
+  final placeService = PlaceService();
+  final search = TextEditingController();
+  String? province, category;
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  void clearFilters() {
+    setState(() {
+      province = null;
+      category = null;
+      search.clear();
+    });
+  }
+
+  void changeProvince(String? value) {
+    setState(() {
+      province = value;
+    });
+  }
+
+  void changeCategory(String? value) {
+    setState(() {
+      category = value;
+    });
+  }
+
+  int getColumnCount(double width) {
+    if (width >= 940) {
+      return 3;
+    }
+    if (width >= 610) {
+      return 2;
+    }
+    return 1;
+  }
+
+  void openPlace(TouristPlace place) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PlaceDetailScreen(place)),
+    );
+  }
+
+  Widget buildSearchBar(bool compact) {
+    final field = TextField(
+      controller: search,
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        border: const OutlineInputBorder(),
+        hintText: 'Search attractions',
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: search.text.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  search.clear();
+                  setState(() {});
+                },
+              ),
+      ),
+    );
+    final filter = DropdownButtonFormField<String>(
+      key: ValueKey(province),
+      initialValue: province,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        prefixIcon: Icon(Icons.location_on_outlined),
+      ),
+      hint: const Text('All provinces'),
+      items: [
+        const DropdownMenuItem(value: null, child: Text('All provinces')),
+        for (final p in placeService.getProvinces())
+          DropdownMenuItem(value: p, child: Text(p)),
+      ],
+      onChanged: changeProvince,
+    );
+    if (compact) {
+      return Column(children: [field, const SizedBox(height: 10), filter]);
+    }
+    return Row(
+      children: [
+        Expanded(child: field),
+        const SizedBox(width: 14),
+        SizedBox(width: 270, child: filter),
+      ],
+    );
+  }
+
+  Widget buildCategories() {
+    final List<String?> options = [null];
+    options.addAll(placeService.getCategories());
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final option in options)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                shape: const StadiumBorder(),
+                showCheckmark: false,
+                selectedColor: Theme.of(context).colorScheme.primary,
+                label: Text(
+                  option ?? 'All',
+                  style: TextStyle(
+                    color: option == category ? Colors.white : null,
+                  ),
+                ),
+                selected: option == category,
+                onSelected: (selected) {
+                  if (selected) {
+                    changeCategory(option);
+                  } else {
+                    changeCategory(null);
+                  }
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildFilters(int count, int columns) {
+    final hasFilters =
+        province != null || category != null || search.text.isNotEmpty;
+    String resultLabel = '$count places';
+    if (count == 1) {
+      resultLabel = '1 place';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Explore Cambodia',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 16),
+        buildSearchBar(columns == 1),
+        const SizedBox(height: 12),
+        buildCategories(),
+        SizedBox(
+          height: 46,
+          child: Row(
+            children: [
+              Text(
+                resultLabel,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              if (hasFilters && count > 0)
+                TextButton(
+                  onPressed: clearFilters,
+                  child: const Text('Clear filters'),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final results = placeService.searchAndFilter(
+      query: search.text,
+      province: province,
+      category: category,
+    );
+    final columns = getColumnCount(MediaQuery.sizeOf(context).width);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1160),
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+                child: buildFilters(results.length, columns),
+              ),
+            ),
+            if (results.isEmpty)
+              SliverToBoxAdapter(
+                child: Center(
+                  child: Column(
+                    children: [
+                      const Text('No places found'),
+                      ElevatedButton(
+                        onPressed: clearFilters,
+                        child: const Text('Clear filters'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                sliver: SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: 18,
+                    crossAxisSpacing: 18,
+                    mainAxisExtent: 248,
+                  ),
+                  itemCount: results.length,
+                  itemBuilder: (context, index) {
+                    final place = results[index];
+                    return PlaceCard(place, () {
+                      openPlace(place);
+                    });
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
