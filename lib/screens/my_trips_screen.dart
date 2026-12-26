@@ -1,5 +1,6 @@
 import 'package:derleng_flutter/models/trip.dart';
 import 'package:derleng_flutter/screens/form/trip_form.dart';
+import 'package:derleng_flutter/screens/trip_detail_screen.dart';
 import 'package:derleng_flutter/services/trip_service.dart';
 import 'package:flutter/material.dart';
 
@@ -17,7 +18,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     final Trip? newTrip = await Navigator.push<Trip>(
       context,
       MaterialPageRoute(
-        builder: (context) => TripFormScreen(tripService: tripService),
+        builder: (context) => const TripFormScreen(),
       ),
     );
     if (newTrip == null) return;
@@ -39,13 +40,29 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 : ListView.builder(
                     itemCount: trips.length,
                     itemBuilder: (context, index) {
-                      return TripTile(trip: trips[index]);
+                      final trip = trips[index];
+
+                      return Dismissible(
+                        key: ObjectKey(trip),
+                        direction: DismissDirection.startToEnd,
+                        onDismissed: (_) {
+                          setState(() {
+                            tripService.deleteTrip(trip);
+                          });
+                        },
+                        child: TripTile(trip: trip),
+                      );
                     },
                   ),
           ),
-          ElevatedButton(
-            onPressed: onPressed,
-            child: const Text('Create trip'),
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              onPressed: onPressed,
+              icon: const Icon(Icons.add),
+              color: const Color.fromARGB(255, 30, 29, 29),
+              tooltip: 'Create trip',
+            ),
           ),
         ],
       ),
@@ -65,6 +82,12 @@ class TripTile extends StatelessWidget {
       subtitle: Text(trip.destination),
       tileColor: const Color.fromARGB(255, 225, 223, 223),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => TripDetailScreen(trip: trip)),
+        );
+      },
     );
   }
 }

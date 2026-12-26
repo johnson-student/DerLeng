@@ -1,10 +1,10 @@
 import 'package:derleng_flutter/models/trip.dart';
-import 'package:derleng_flutter/services/trip_service.dart';
 import 'package:flutter/material.dart';
 
 class TripFormScreen extends StatefulWidget {
-  final TripService tripService;
-  const TripFormScreen({super.key, required this.tripService});
+  final Trip? trip;
+
+  const TripFormScreen({super.key, this.trip});
 
   @override
   State<TripFormScreen> createState() => _TripFormScreenState();
@@ -16,7 +16,33 @@ class _TripFormScreenState extends State<TripFormScreen> {
   final destinationController = TextEditingController();
   DateTimeRange? tripDates;
   final tripDatesController = TextEditingController();
+
   int _nextId = 1;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final Trip? trip = widget.trip;
+    if (trip == null) return;
+
+    nameController.text = trip.title;
+    destinationController.text = trip.destination;
+    tripDates = DateTimeRange(start: trip.startDate, end: trip.endDate);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final range = tripDates;
+    if (range == null) return;
+
+    final dates = MaterialLocalizations.of(context);
+    final start = dates.formatCompactDate(range.start);
+    final end = dates.formatCompactDate(range.end);
+    tripDatesController.text = '$start – $end';
+  }
 
   @override
   void dispose() {
@@ -66,7 +92,9 @@ class _TripFormScreenState extends State<TripFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create trip')),
+      appBar: AppBar(
+        title: Text(widget.trip == null ? 'Create trip' : 'Edit trip'),
+      ),
       body: Form(
         key: _formKey,
         child: Column(
@@ -103,7 +131,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
                   initialDateRange: tripDates,
                 );
 
-                if (picked == null || !mounted) return;
+                if (picked == null || !context.mounted) return;
 
                 tripDates = picked;
                 final dates = MaterialLocalizations.of(context);
@@ -114,7 +142,10 @@ class _TripFormScreenState extends State<TripFormScreen> {
             ),
             Spacer(),
 
-            ElevatedButton(onPressed: onSave, child: const Text('Save trip')),
+            ElevatedButton(
+              onPressed: widget.trip == null ? onSave : null,
+              child: const Text('Save trip'),
+            ),
           ],
         ),
       ),

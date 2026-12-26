@@ -1,3 +1,5 @@
+import 'package:flutter/scheduler.dart';
+
 import '../models/trip.dart';
 import 'app_exceptions.dart';
 
@@ -32,12 +34,12 @@ class TripService {
     return trip;
   }
 
-  void deleteTrip(String tripId) {
-    final count = _trips.length;
-    _trips.removeWhere((trip) => trip.tripId == tripId);
-    if (_trips.length == count) {
-      throw NotFoundException('Trip not found: $tripId');
+  void deleteTrip(Trip trip) {
+    Trip? tripId = _trips.where((t) => t.tripId == trip.tripId).firstOrNull;
+    if(tripId == null){
+      throw Exception("no ID found");
     }
+    _trips.removeWhere((t) => t.tripId == trip.tripId);
   }
 
   List<Trip> getAllTrips() => List.unmodifiable(_trips);
