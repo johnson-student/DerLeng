@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 class TripFormScreen extends StatefulWidget {
   final Trip? trip;
-
   const TripFormScreen({super.key, this.trip});
 
   @override
@@ -74,6 +73,18 @@ class _TripFormScreenState extends State<TripFormScreen> {
   void onSave() {
     if (_formKey.currentState!.validate()) {
       final dates = tripDates!;
+      final trip = widget.trip;
+      if (trip != null) {
+        trip.updateDetails(
+          title: nameController.text.trim(),
+          destination: destinationController.text.trim(),
+          startDate: dates.start,
+          endDate: dates.end,
+        );
+
+        Navigator.pop<Trip>(context, trip);
+        return;
+      }
       Trip newTrip = Trip(
         title: nameController.text,
         destination: destinationController.text,
@@ -143,7 +154,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
             Spacer(),
 
             ElevatedButton(
-              onPressed: widget.trip == null ? onSave : null,
+              onPressed: onSave,
               child: const Text('Save trip'),
             ),
           ],
