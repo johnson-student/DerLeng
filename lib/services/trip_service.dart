@@ -7,22 +7,10 @@ class TripService {
   int _nextId = 1;
 
   /// A trip needs a title, destination, and a valid date range
-  Trip createTrip({
-    required String title,
-    required String destination,
-    required DateTime startDate,
-    required DateTime endDate,
-  }) {
-    _validate(title, destination, startDate, endDate);
-    final trip = Trip(
-      tripId: 'trip_${_nextId++}',
-      title: title.trim(),
-      destination: destination.trim(),
-      startDate: startDate,
-      endDate: endDate,
-    );
-    _trips.add(trip);
-    return trip;
+  void createTrip( Trip? newTrip){
+    if(newTrip == null) return;
+    _trips.add(newTrip);
+    return;
   }
 
   Trip editTrip(

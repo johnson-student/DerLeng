@@ -3,7 +3,7 @@ import 'tourist_place.dart';
 /// A trip references tourist places that can also appear in other trips.
 class Trip {
   /// Fields 
-  final String tripId;
+  final int tripId;
   String _title;
   String _destination;
   DateTime _startDate;
