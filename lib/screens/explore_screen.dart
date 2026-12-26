@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../models/tourist_place.dart';
 import '../services/place_service.dart';
+import '../services/trip_service.dart';
+import '../models/trip.dart';
 import '../widgets/shared/place_card.dart';
 import 'place_detail_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  final TripService tripService;
+  final Trip? target;
+  const ExploreScreen(this.tripService, {super.key, this.target});
 
   @override
   State<ExploreScreen> createState() {
@@ -55,11 +59,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return 1;
   }
 
-  void openPlace(TouristPlace place) {
-    Navigator.push(
+  Future<void> openPlace(TouristPlace place) async {
+    final added = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (context) => PlaceDetailScreen(place)),
+      MaterialPageRoute(
+        builder: (context) =>
+            PlaceDetailScreen(place, widget.tripService, target: widget.target),
+      ),
     );
+    if (mounted && added == true && widget.target != null) {
+      Navigator.pop(context);
+    }
   }
 
   Widget buildSearchBar(bool compact) {
@@ -191,7 +201,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       category: category,
     );
     final columns = getColumnCount(MediaQuery.sizeOf(context).width);
-    return Center(
+    final body = Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1160),
         child: CustomScrollView(
@@ -238,6 +248,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ],
         ),
       ),
+    );
+    final target = widget.target;
+    if (target == null) return body;
+    return Scaffold(
+      appBar: AppBar(title: Text('Add to ${target.title}')),
+      body: body,
     );
   }
 }
