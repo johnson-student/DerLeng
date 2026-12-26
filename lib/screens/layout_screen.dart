@@ -1,8 +1,8 @@
-import 'package:derleng_flutter/screens/form/trip_form.dart';
-import 'package:derleng_flutter/screens/my_trips_screen.dart';
 import 'package:flutter/material.dart';
 
+import '../services/trip_service.dart';
 import 'explore_screen.dart';
+import 'my_trips_screen.dart';
 
 class LayoutScreen extends StatefulWidget {
   const LayoutScreen({super.key});
@@ -12,6 +12,8 @@ class LayoutScreen extends StatefulWidget {
 }
 
 class _LayoutScreenState extends State<LayoutScreen> {
+  // Pass this instance to MyTripsScreen once its constructor accepts it.
+  final tripService = TripService();
   int currentIndex = 0;
   @override
   Widget build(BuildContext context) {
@@ -20,7 +22,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
       body: IndexedStack(
         index: currentIndex,
-        children: const [ExploreScreen(), MyTripsScreen()],
+        children: [ExploreScreen(tripService), const MyTripsScreen()],
       ),
 
       bottomNavigationBar: BottomNavigationBar(
