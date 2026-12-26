@@ -1,18 +1,22 @@
 import 'package:derleng_flutter/models/trip.dart';
-import 'package:derleng_flutter/screens/form/trip_form.dart';
+import 'package:derleng_flutter/screens/trip_form_screen.dart';
 import 'package:derleng_flutter/screens/trip_detail_screen.dart';
 import 'package:derleng_flutter/services/trip_service.dart';
+import 'package:derleng_flutter/utils/trip_dates.dart';
+import 'package:derleng_flutter/widgets/shared/empty_state_view.dart';
 import 'package:flutter/material.dart';
 
 class MyTripsScreen extends StatefulWidget {
-  const MyTripsScreen({super.key});
+  const MyTripsScreen({super.key, required this.tripService});
+
+  final TripService tripService;
 
   @override
   State<MyTripsScreen> createState() => _MyTripsScreenState();
 }
 
 class _MyTripsScreenState extends State<MyTripsScreen> {
-  final TripService tripService = TripService();
+  TripService get tripService => widget.tripService;
 
   void onPressed() async {
 
@@ -32,12 +36,20 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
+        spacing: 20,
         children: [
           Expanded(
             child: trips.isEmpty
-                ? const Center(child: Text('No trips yet'))
-                : ListView.builder(
+                ? const Center(
+                    child: EmptyStateView(
+                      icon: Icons.luggage_outlined,
+                      title: 'No trips yet',
+                    ),
+                  )
+                : ListView.separated(
                     itemCount: trips.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final trip = trips[index];
 
@@ -55,8 +67,10 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                             await Navigator.push<void>(
                               context,
                               MaterialPageRoute(
-                                builder: (context) =>
-                                    TripDetailScreen(trip: trip),
+                                builder: (context) => TripDetailScreen(
+                                  trip: trip,
+                                  tripService: tripService,
+                                ),
                               ),
                             );
 
@@ -91,17 +105,22 @@ class TripTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dates = DateTimeRange(start: trip.startDate, end: trip.endDate);
+
     return ListTile(
       title: Text(trip.title),
-      subtitle: Text(trip.destination),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(trip.destination),
+          Text(formatTripDateRange(context, dates)),
+        ],
+      ),
+      isThreeLine: true,
       tileColor: const Color.fromARGB(255, 225, 223, 223),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => TripDetailScreen(trip: trip)),
-        );
-      },
+      onTap: onTap,
     );
   }
 }

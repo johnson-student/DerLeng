@@ -1,5 +1,8 @@
 import 'package:derleng_flutter/models/trip.dart';
 import 'package:derleng_flutter/services/trip_service.dart';
+import 'package:derleng_flutter/utils/trip_dates.dart';
+import 'package:derleng_flutter/widgets/shared/app_text_field.dart';
+import 'package:derleng_flutter/widgets/shared/primary_action_button.dart';
 import 'package:flutter/material.dart';
 
 class TripFormScreen extends StatefulWidget {
@@ -45,10 +48,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
     final range = tripDates;
     if (range == null) return;
 
-    final dates = MaterialLocalizations.of(context);
-    final start = dates.formatCompactDate(range.start);
-    final end = dates.formatCompactDate(range.end);
-    tripDatesController.text = '$start – $end';
+    tripDatesController.text = formatTripDateRange(context, range);
   }
 
   @override
@@ -95,7 +95,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
       }
       Trip newTrip = Trip(
         title: nameController.text,
-        destination: destinationController.text,
+        destination: destinationController.text.trim(),
         startDate: dates.start,
         endDate: dates.end,
         tripId: widget.tripService!.nextTripId(),
@@ -116,19 +116,17 @@ class _TripFormScreenState extends State<TripFormScreen> {
       body: Form(
         key: _formKey,
         child: Column(
+
           spacing: 20,
           children: [
-            // Keep your Trip name, Destination, and Trip dates fields here.
-            TextFormField(
+            AppTextField(
+              label: 'Trip name',
               controller: nameController,
-              decoration: const InputDecoration(labelText: 'Trip name'),
-              maxLength: 50,
               validator: validateName,
             ),
-            TextFormField(
+            AppTextField(
+              label: 'Destination',
               controller: destinationController,
-              decoration: const InputDecoration(labelText: 'Destination'),
-              maxLength: 50,
               validator: validateDestination,
             ),
             TextFormField(
@@ -152,15 +150,11 @@ class _TripFormScreenState extends State<TripFormScreen> {
                 if (picked == null || !context.mounted) return;
 
                 tripDates = picked;
-                final dates = MaterialLocalizations.of(context);
-                final start = dates.formatCompactDate(picked.start);
-                final end = dates.formatCompactDate(picked.end);
-                tripDatesController.text = '$start – $end';
+                tripDatesController.text = formatTripDateRange(context, picked);
               },
             ),
             Spacer(),
-
-            ElevatedButton(onPressed: onSave, child: const Text('Save trip')),
+            PrimaryActionButton(label: 'Save trip', onPressed: onSave),
           ],
         ),
       ),

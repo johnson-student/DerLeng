@@ -4,6 +4,7 @@ import '../models/tourist_place.dart';
 import '../models/trip.dart';
 import '../services/trip_service.dart';
 import '../widgets/shared/landscape.dart';
+import '../widgets/shared/primary_action_button.dart';
 
 class PlaceDetailScreen extends StatelessWidget {
   final TouristPlace place;
@@ -102,9 +103,9 @@ class PlaceDetailScreen extends StatelessWidget {
                 style: const TextStyle(fontSize: 17, height: 1.6),
               ),
               const SizedBox(height: 24),
-              ElevatedButton.icon(
-                icon: Icon(included ? Icons.check : Icons.add),
-                label: Text(included ? 'Already in this trip' : 'Add to trip'),
+              PrimaryActionButton(
+                icon: included ? Icons.check : Icons.add,
+                label: included ? 'Already in this trip' : 'Add to trip',
                 onPressed: included ? null : () => addPlace(context),
               ),
             ],

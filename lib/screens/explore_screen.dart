@@ -4,6 +4,7 @@ import '../models/tourist_place.dart';
 import '../services/place_service.dart';
 import '../services/trip_service.dart';
 import '../models/trip.dart';
+import '../widgets/shared/empty_state_view.dart';
 import '../widgets/shared/place_card.dart';
 import 'place_detail_screen.dart';
 
@@ -217,7 +218,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 child: Center(
                   child: Column(
                     children: [
-                      const Text('No places found'),
+                      const EmptyStateView(
+                        icon: Icons.search_off,
+                        title: 'No places found',
+                      ),
                       ElevatedButton(
                         onPressed: clearFilters,
                         child: const Text('Clear filters'),

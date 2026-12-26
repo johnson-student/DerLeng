@@ -12,7 +12,6 @@ class LayoutScreen extends StatefulWidget {
 }
 
 class _LayoutScreenState extends State<LayoutScreen> {
-  // Pass this instance to MyTripsScreen once its constructor accepts it.
   final tripService = TripService();
   int currentIndex = 0;
   @override
@@ -22,7 +21,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
       body: IndexedStack(
         index: currentIndex,
-        children: [ExploreScreen(tripService), const MyTripsScreen()],
+        children: [
+          ExploreScreen(tripService),
+          MyTripsScreen(tripService: tripService),
+        ],
       ),
 
       bottomNavigationBar: BottomNavigationBar(
