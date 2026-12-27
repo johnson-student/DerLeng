@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../services/trip_service.dart';
+import '../services/place_service.dart';
+import '../services/trip_planning_service.dart';
 import 'explore_screen.dart';
 import 'my_trips_screen.dart';
 
@@ -12,7 +14,7 @@ class LayoutScreen extends StatefulWidget {
 }
 
 class _LayoutScreenState extends State<LayoutScreen> {
-  final tripService = TripService();
+  final planner = TripPlanningService(TripService(), PlaceService());
   int currentIndex = 0;
   @override
   Widget build(BuildContext context) {
@@ -22,8 +24,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
       body: IndexedStack(
         index: currentIndex,
         children: [
-          ExploreScreen(tripService),
-          MyTripsScreen(tripService: tripService),
+          ExploreScreen(planner),
+          MyTripsScreen(planner: planner),
         ],
       ),
 
