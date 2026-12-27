@@ -1,5 +1,3 @@
-import 'package:flutter/scheduler.dart';
-
 import '../models/trip.dart';
 import 'app_exceptions.dart';
 
@@ -8,19 +6,27 @@ class TripService {
   final List<Trip> _trips = [];
   int _nextId = 1;
 
-  int nextTripId() {
-    return _nextId++;
-  }
-
   /// A trip needs a title, destination, and a valid date range
-  void createTrip(Trip? newTrip) {
-    if (newTrip == null) return;
-    _trips.add(newTrip);
-    return;
+  Trip createTrip({
+    required String title,
+    required String destination,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) {
+    _validate(title, destination, startDate, endDate);
+    final trip = Trip(
+      tripId: _nextId++,
+      title: title.trim(),
+      destination: destination.trim(),
+      startDate: startDate,
+      endDate: endDate,
+    );
+    _trips.add(trip);
+    return trip;
   }
 
   Trip editTrip(
-    String tripId, {
+    int tripId, {
     required String title,
     required String destination,
     required DateTime startDate,
@@ -38,17 +44,17 @@ class TripService {
     return trip;
   }
 
-  void deleteTrip(Trip trip) {
-    Trip? tripId = _trips.where((t) => t.tripId == trip.tripId).firstOrNull;
-    if (tripId == null) {
-      throw Exception("no ID found");
+  void deleteTrip(int tripId) {
+    final count = _trips.length;
+    _trips.removeWhere((trip) => trip.tripId == tripId);
+    if (_trips.length == count) {
+      throw NotFoundException('Trip not found: $tripId');
     }
-    _trips.removeWhere((t) => t.tripId == trip.tripId);
   }
 
   List<Trip> getAllTrips() => List.unmodifiable(_trips);
 
-  Trip getTripById(String tripId) {
+  Trip getTripById(int tripId) {
     final trip = _trips.where((item) => item.tripId == tripId).firstOrNull;
     if (trip == null) throw NotFoundException('Trip not found: $tripId');
     return trip;

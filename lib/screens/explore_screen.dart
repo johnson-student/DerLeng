@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../models/tourist_place.dart';
-import '../services/place_service.dart';
-import '../services/trip_service.dart';
+import '../services/trip_planning_service.dart';
 import '../models/trip.dart';
 import '../widgets/shared/empty_state_view.dart';
 import '../widgets/shared/place_card.dart';
 import 'place_detail_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
-  final TripService tripService;
+  final TripPlanningService planner;
   final Trip? target;
-  const ExploreScreen(this.tripService, {super.key, this.target});
+  const ExploreScreen(this.planner, {super.key, this.target});
 
   @override
   State<ExploreScreen> createState() {
@@ -20,7 +19,6 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  final placeService = PlaceService();
   final search = TextEditingController();
   String? province, category;
 
@@ -65,7 +63,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       context,
       MaterialPageRoute(
         builder: (context) =>
-            PlaceDetailScreen(place, widget.tripService, target: widget.target),
+            PlaceDetailScreen(place, widget.planner, target: widget.target),
       ),
     );
     if (mounted && added == true && widget.target != null) {
@@ -102,7 +100,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       hint: const Text('All provinces'),
       items: [
         const DropdownMenuItem(value: null, child: Text('All provinces')),
-        for (final p in placeService.getProvinces())
+        for (final p in widget.planner.places.getProvinces())
           DropdownMenuItem(value: p, child: Text(p)),
       ],
       onChanged: changeProvince,
@@ -121,7 +119,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Widget buildCategories() {
     final List<String?> options = [null];
-    options.addAll(placeService.getCategories());
+    options.addAll(widget.planner.places.getCategories());
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -196,7 +194,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final results = placeService.searchAndFilter(
+    final results = widget.planner.places.searchAndFilter(
       query: search.text,
       province: province,
       category: category,

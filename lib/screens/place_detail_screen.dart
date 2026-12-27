@@ -2,23 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../models/tourist_place.dart';
 import '../models/trip.dart';
-import '../services/trip_service.dart';
+import '../services/trip_planning_service.dart';
+import 'trip_form_screen.dart';
 import '../widgets/shared/landscape.dart';
 import '../widgets/shared/primary_action_button.dart';
 
 class PlaceDetailScreen extends StatelessWidget {
   final TouristPlace place;
-  final TripService tripService;
+  final TripPlanningService planner;
   final Trip? target;
-  const PlaceDetailScreen(
-    this.place,
-    this.tripService, {
-    super.key,
-    this.target,
-  });
+  const PlaceDetailScreen(this.place, this.planner, {super.key, this.target});
 
   Widget buildTripSheet(BuildContext context) {
-    final trips = tripService.getAllTrips();
+    final trips = planner.trips.getAllTrips();
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -31,7 +27,7 @@ class PlaceDetailScreen extends StatelessWidget {
           if (trips.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text('No trips available.'),
+              child: Text('Create a trip to save this attraction.'),
             ),
           for (final trip in trips)
             ListTile(
@@ -44,6 +40,21 @@ class PlaceDetailScreen extends StatelessWidget {
               enabled: !trip.containsPlace(place.placeId),
               onTap: () => Navigator.pop(context, trip),
             ),
+          const SizedBox(height: 12),
+          PrimaryActionButton(
+            icon: Icons.add,
+            label: 'Create trip',
+            onPressed: () async {
+              final trip = await Navigator.push<Trip>(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      TripFormScreen(tripService: planner.trips),
+                ),
+              );
+              if (context.mounted && trip != null) Navigator.pop(context, trip);
+            },
+          ),
         ],
       ),
     );
@@ -59,7 +70,7 @@ class PlaceDetailScreen extends StatelessWidget {
         );
     if (trip == null || !context.mounted) return;
     if (trip.containsPlace(place.placeId)) return;
-    trip.addPlace(place);
+    planner.addPlaceToTrip(trip.tripId, place.placeId);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${place.name} added to ${trip.title}')),
     );

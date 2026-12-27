@@ -128,7 +128,7 @@ void main() {
 
   test('throws when deleting a trip that does not exist', () {
     expect(
-      () => tripService.deleteTrip('missing'),
+      () => tripService.deleteTrip(-1),
       throwsA(isA<NotFoundException>()),
     );
   });
