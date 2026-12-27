@@ -1,37 +1,54 @@
 import 'package:derleng_flutter/models/trip.dart';
 import 'package:derleng_flutter/screens/trip_form_screen.dart';
 import 'package:derleng_flutter/screens/trip_detail_screen.dart';
-import 'package:derleng_flutter/services/trip_service.dart';
+import 'package:derleng_flutter/services/trip_planning_service.dart';
 import 'package:derleng_flutter/utils/trip_dates.dart';
 import 'package:derleng_flutter/widgets/shared/empty_state_view.dart';
 import 'package:flutter/material.dart';
 
 class MyTripsScreen extends StatefulWidget {
-  const MyTripsScreen({super.key, required this.tripService});
+  const MyTripsScreen({super.key, required this.planner});
 
-  final TripService tripService;
+  final TripPlanningService planner;
 
   @override
   State<MyTripsScreen> createState() => _MyTripsScreenState();
 }
 
 class _MyTripsScreenState extends State<MyTripsScreen> {
-  TripService get tripService => widget.tripService;
-
-  void onPressed() async {
-
-    final Trip? newTrip = await Navigator.push<Trip>(
+  Future<void> createTrip() async {
+    final trip = await Navigator.push<Trip>(
       context,
-      MaterialPageRoute(builder: (context) => TripFormScreen.create(tripId: tripService,)),
+      MaterialPageRoute(
+        builder: (context) => TripFormScreen(tripService: widget.planner.trips),
+      ),
     );
-    if (newTrip == null) return;
-    tripService.createTrip(newTrip);
-    setState(() {});
+    if (trip != null && mounted) setState(() {});
+  }
+
+  Future<bool?> confirmDelete(Trip trip) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete trip?'),
+        content: Text('Remove ${trip.title} and all its attractions?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final trips = tripService.getAllTrips();
+    final trips = widget.planner.trips.getAllTrips();
 
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -56,9 +73,10 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       return Dismissible(
                         key: ObjectKey(trip),
                         direction: DismissDirection.startToEnd,
+                        confirmDismiss: (_) => confirmDelete(trip),
                         onDismissed: (_) {
                           setState(() {
-                            tripService.deleteTrip(trip);
+                            widget.planner.trips.deleteTrip(trip.tripId);
                           });
                         },
                         child: TripTile(
@@ -69,7 +87,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                               MaterialPageRoute(
                                 builder: (context) => TripDetailScreen(
                                   trip: trip,
-                                  tripService: tripService,
+                                  planner: widget.planner,
                                 ),
                               ),
                             );
@@ -85,7 +103,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
           Align(
             alignment: Alignment.centerRight,
             child: IconButton(
-              onPressed: onPressed,
+              onPressed: createTrip,
               icon: const Icon(Icons.add),
               color: const Color.fromARGB(255, 30, 29, 29),
               tooltip: 'Create trip',

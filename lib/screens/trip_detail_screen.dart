@@ -1,21 +1,23 @@
 import 'package:derleng_flutter/models/tourist_place.dart';
 import 'package:derleng_flutter/models/trip.dart';
-import 'package:derleng_flutter/services/trip_service.dart';
+import 'package:derleng_flutter/services/trip_planning_service.dart';
 import 'package:derleng_flutter/utils/trip_dates.dart';
 import 'package:derleng_flutter/widgets/shared/landscape.dart';
 import 'package:flutter/material.dart';
 
 import 'place_detail_screen.dart';
+import 'explore_screen.dart';
+import '../widgets/shared/primary_action_button.dart';
 import 'trip_form_screen.dart';
 
 class TripDetailScreen extends StatefulWidget {
   final Trip trip;
-  final TripService tripService;
+  final TripPlanningService planner;
 
   const TripDetailScreen({
     super.key,
     required this.trip,
-    required this.tripService,
+    required this.planner,
   });
 
   @override
@@ -23,11 +25,25 @@ class TripDetailScreen extends StatefulWidget {
 }
 
 class _TripDetailScreenState extends State<TripDetailScreen> {
-  void onPress() async {
+  Future<void> addAttraction() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ExploreScreen(widget.planner, target: widget.trip),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> editTrip() async {
     final updatedTrip = await Navigator.push<Trip>(
       context,
       MaterialPageRoute(
-        builder: (context) => TripFormScreen.edit(existingTrip: widget.trip,),
+        builder: (context) => TripFormScreen(
+          trip: widget.trip,
+          tripService: widget.planner.trips,
+        ),
       ),
     );
 
@@ -37,7 +53,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final places = widget.trip.places;
+    final places = widget.planner.getTripPlaces(widget.trip.tripId);
 
     return Scaffold(
       appBar: AppBar(
@@ -46,7 +62,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           IconButton(
             icon: const Icon(Icons.edit),
             tooltip: 'Edit trip',
-            onPressed: onPress,
+            onPressed: editTrip,
           ),
         ],
       ),
@@ -77,7 +93,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   MaterialPageRoute(
                     builder: (context) => PlaceDetailScreen(
                       place,
-                      widget.tripService,
+                      widget.planner,
                       target: widget.trip,
                     ),
                   ),
@@ -85,10 +101,21 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
               },
               onRemove: () {
                 setState(() {
-                  widget.trip.removePlace(place.placeId);
+                  widget.planner.removePlaceFromTrip(
+                    widget.trip.tripId,
+                    place.placeId,
+                  );
                 });
               },
             ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: PrimaryActionButton(
+              icon: Icons.add,
+              label: 'Add attraction',
+              onPressed: addAttraction,
+            ),
+          ),
         ],
       ),
     );

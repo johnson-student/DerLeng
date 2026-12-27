@@ -90,7 +90,7 @@ void main() {
 
   test('rejects a trip that does not exist', () {
     expect(
-      () => planningService.addPlaceToTrip('missing', angkorWat),
+      () => planningService.addPlaceToTrip(-1, angkorWat),
       throwsA(isA<NotFoundException>()),
     );
   });
