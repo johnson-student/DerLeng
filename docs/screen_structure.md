@@ -45,13 +45,3 @@ TripDetailScreen · StatefulWidget
         ├── TripAttractionTile → Landscape + remove button
         └── PrimaryActionButton · Add attraction
 ```
-
-## Questions to practice
-
-| Question | Key point |
-| --- | --- |
-| Why does Explore keep my search? | IndexedStack keeps the tab mounted. The controller and selected filters belong to its State object. |
-| Why can a stateless detail screen add a place? | It receives a planner and delegates the change to that service. It owns no mutable screen state. |
-| What does setState do? | It schedules a rebuild. The build method reads the latest data. |
-| Why share the planner? | LayoutScreen creates one TripPlanningService with one TripService and one PlaceService. Separate trip services would hold different lists. |
-| What survives an app restart? | The bundled attractions remain available. User-created trips are held in memory and disappear. |
