@@ -201,53 +201,61 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
     final columns = getColumnCount(MediaQuery.sizeOf(context).width);
     final body = Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1160),
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
-                child: buildFilters(results.length, columns),
-              ),
-            ),
-            if (results.isEmpty)
-              SliverToBoxAdapter(
-                child: Center(
-                  child: Column(
-                    children: [
-                      const EmptyStateView(
-                        icon: Icons.search_off,
-                        title: 'No places found',
-                      ),
-                      ElevatedButton(
-                        onPressed: clearFilters,
-                        child: const Text('Clear filters'),
-                      ),
-                    ],
+      child: SizedBox(
+        width: 1160,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Column(
+              children: [
+                // Leave room for results when the keyboard is open.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: constraints.maxHeight * 0.7,
+                  ),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+                    child: buildFilters(results.length, columns),
                   ),
                 ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                sliver: SliverGrid.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    mainAxisSpacing: 18,
-                    crossAxisSpacing: 18,
-                    mainAxisExtent: 248,
+                if (results.isEmpty)
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          const EmptyStateView(
+                            icon: Icons.search_off,
+                            title: 'No places found',
+                          ),
+                          ElevatedButton(
+                            onPressed: clearFilters,
+                            child: const Text('Clear filters'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisSpacing: 18,
+                        crossAxisSpacing: 18,
+                        mainAxisExtent: 248,
+                      ),
+                      itemCount: results.length,
+                      itemBuilder: (context, index) {
+                        final place = results[index];
+                        return PlaceCard(place, () {
+                          openPlace(place);
+                        });
+                      },
+                    ),
                   ),
-                  itemCount: results.length,
-                  itemBuilder: (context, index) {
-                    final place = results[index];
-                    return PlaceCard(place, () {
-                      openPlace(place);
-                    });
-                  },
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

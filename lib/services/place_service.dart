@@ -6,7 +6,7 @@ class PlaceService {
   final List<TouristPlace> _places;
 
   PlaceService({List<TouristPlace>? places})
-      : _places = List.of(places ?? sampleTouristPlaces);
+    : _places = List.of(places ?? sampleTouristPlaces);
 
   List<TouristPlace> getAllPlaces() => List.unmodifiable(_places);
 
